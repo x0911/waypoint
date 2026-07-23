@@ -67,6 +67,6 @@ export function sleep(ms: number): Promise<void> {
  * Joins class names, filtering out falsy values.
  * Lightweight alternative to clsx for simple cases.
  */
-export function cn(...classes: (string | undefined | null | false)[]): string {
-  return classes.filter(Boolean).join(" ");
+export function cn(...classes: (string | number | boolean | undefined | null)[]): string {
+  return classes.filter((c): c is string => typeof c === "string" && c.length > 0).join(" ");
 }

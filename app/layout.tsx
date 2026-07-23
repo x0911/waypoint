@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
 // § 5.2 Typography — loaded via next/font, font-display: swap
@@ -56,13 +58,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      // Suppress hydration warning from next-themes class toggling
+      // suppressHydrationWarning prevents next-themes from causing
+      // a hydration mismatch when toggling the 'dark' class on <html>
       suppressHydrationWarning
       className={`${inter.variable} ${spaceGrotesk.variable}`}
     >
       <body>
-        {/* ThemeProvider will be added in Phase 1 */}
-        {children}
+        <ThemeProvider>
+          <ToastProvider>
+            {children}
+          </ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
