@@ -1,0 +1,4 @@
+-- Waypoint — Seed Data
+-- Full seed applied in Phase 3.
+-- Creates demo trips, guest user, and sample activities.
+-- See §6 and Phase 3 notes in the development plan.

@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =============================================================
+   Waypoint — Global CSS
+   Color tokens use HSL triplets (no hsl() wrapper here)
+   so Tailwind can compose opacity modifiers: bg-primary/50
+   ============================================================= */
+
+/* ─── Light theme (default) ─────────────────────────────────── */
+:root {
+  /* Layout */
+  --background: 36 33% 97%;      /* warm sand/off-white */
+  --surface: 0 0% 100%;          /* pure white card surface */
+  --card: 0 0% 100%;
+  --card-foreground: 222 20% 14%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 20% 14%;
+
+  /* Text */
+  --foreground: 222 20% 14%;     /* near-navy, high contrast on light bg */
+  --muted: 220 14% 46%;          /* subdued text / labels */
+  --muted-foreground: 220 14% 46%;
+
+  /* Borders & inputs */
+  --border: 220 13% 88%;
+  --input: 220 13% 88%;
+  --ring: 205 80% 44%;
+
+  /* Primary — ocean blue (light) */
+  --primary: 205 80% 44%;
+  --primary-foreground: 0 0% 100%;
+
+  /* Secondary — subtle neutral action */
+  --secondary: 220 14% 94%;
+  --secondary-foreground: 222 20% 14%;
+
+  /* Accent — waypoint amber (sparingly: pins, markers, highlights) */
+  --accent: 32 90% 55%;
+  --accent-foreground: 222 20% 14%;
+
+  /* Destructive */
+  --destructive: 4 78% 52%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Semantic status */
+  --success: 152 55% 38%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 92% 50%;
+  --warning-foreground: 222 20% 14%;
+  --error: 4 78% 52%;
+  --error-foreground: 0 0% 100%;
+}
+
+/* ─── Dark theme ─────────────────────────────────────────────── */
+.dark {
+  /* Layout */
+  --background: 222 32% 8%;      /* deep navy, not pure black */
+  --surface: 222 26% 12%;        /* slightly elevated surface */
+  --card: 222 26% 12%;
+  --card-foreground: 210 20% 96%;
+  --popover: 222 26% 14%;
+  --popover-foreground: 210 20% 96%;
+
+  /* Text */
+  --foreground: 210 20% 96%;     /* near-white, high contrast on dark bg */
+  --muted: 217 12% 65%;          /* subdued text / labels */
+  --muted-foreground: 217 12% 65%;
+
+  /* Borders & inputs */
+  --border: 217 18% 20%;
+  --input: 217 18% 22%;
+  --ring: 205 90% 62%;
+
+  /* Primary — brighter ocean blue for dark contrast */
+  --primary: 205 90% 62%;
+  --primary-foreground: 222 32% 8%;
+
+  /* Secondary */
+  --secondary: 222 26% 16%;
+  --secondary-foreground: 210 20% 96%;
+
+  /* Accent — warmer amber for dark mode */
+  --accent: 32 95% 62%;
+  --accent-foreground: 222 32% 8%;
+
+  /* Destructive */
+  --destructive: 4 84% 62%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Semantic status */
+  --success: 152 50% 48%;
+  --success-foreground: 222 32% 8%;
+  --warning: 38 92% 58%;
+  --warning-foreground: 222 32% 8%;
+  --error: 4 84% 62%;
+  --error-foreground: 0 0% 100%;
+}
+
+/* ─── Base styles ───────────────────────────────────────────── */
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Headings use the heading font */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-space-grotesk), system-ui, sans-serif;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+
+  /* Focus visible — keyboard navigation ring */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  /* Remove default focus for mouse users */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Selection */
+  ::selection {
+    background-color: hsl(var(--primary) / 0.2);
+    color: hsl(var(--foreground));
+  }
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────── */
+/*
+ * When prefers-reduced-motion is active:
+ * - CSS transitions & animations are instant (duration: 0.01ms)
+ * - GSAP and Three.js are gated by the useReducedMotion hook in JS
+ * - Scroll-driven animations fall back to instant reveal
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Utility classes ────────────────────────────────────────── */
+@layer utilities {
+  /* Visually hidden (accessible to screen readers) */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  /* Container with max-width and horizontal padding */
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Gradient text (primary → accent) */
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}

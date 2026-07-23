@@ -1,0 +1,6 @@
+-- Waypoint — Initial Migration Placeholder
+-- Full schema applied in Phase 3 (supabase/migrations/001_initial_schema.sql)
+-- See §6 of the development plan for the complete schema.
+
+-- This file ensures the migrations directory is tracked by git.
+select 1;
