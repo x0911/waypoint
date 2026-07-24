@@ -144,7 +144,7 @@ export function ScrollRoute() {
               if (pinEl && pinEl.style.opacity === '0') {
                 gsap.to(pinEl, {
                   opacity: 1,
-                  scale: 1,
+                  attr: { r: 8 },
                   duration: 0.3,
                   ease: 'power2.out',
                 });
@@ -223,15 +223,11 @@ export function ScrollRoute() {
                 ref={(el) => { pinRefs.current[i] = el; }}
                 cx={pinX[i]}
                 cy={PIN_Y[i]}
-                r={8}
+                r={reducedMotion ? 8 : 0}
                 fill="hsl(var(--accent))"
                 stroke="hsl(var(--surface))"
                 strokeWidth="2.5"
-                style={
-                  reducedMotion
-                    ? {} // visible
-                    : { opacity: 0, transform: 'scale(0)', transformOrigin: `${pinX[i]}px ${PIN_Y[i]}px` }
-                }
+                style={reducedMotion ? {} : { opacity: 0 }}
               />
             ))}
           </svg>
