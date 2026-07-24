@@ -11,91 +11,97 @@
 /* ─── Light theme (default) ─────────────────────────────────── */
 :root {
   /* Layout */
-  --background: 36 33% 97%;      /* warm sand/off-white */
-  --surface: 0 0% 100%;          /* pure white card surface */
+  --background: 220 18% 98%;      /* quiet cool off-white, not warm sand */
+  --surface: 0 0% 100%;
   --card: 0 0% 100%;
-  --card-foreground: 222 20% 14%;
+  --card-foreground: 222 30% 12%;
   --popover: 0 0% 100%;
-  --popover-foreground: 222 20% 14%;
+  --popover-foreground: 222 30% 12%;
 
   /* Text */
-  --foreground: 222 20% 14%;     /* near-navy, high contrast on light bg */
-  --muted: 220 14% 46%;          /* subdued text / labels */
-  --muted-foreground: 220 14% 46%;
+  --foreground: 222 30% 12%;     /* near-navy, high contrast on light bg */
+  --muted: 220 12% 42%;          /* subdued text / labels */
+  --muted-foreground: 220 12% 42%;
 
   /* Borders & inputs */
-  --border: 220 13% 88%;
-  --input: 220 13% 88%;
-  --ring: 205 80% 44%;
+  --border: 220 15% 90%;
+  --input: 220 15% 90%;
+  --ring: 198 68% 30%;
 
-  /* Primary — ocean blue (light) */
-  --primary: 205 80% 44%;
+  /* Primary — deep petrol teal (editorial, not "SaaS blue") */
+  --primary: 198 68% 30%;
   --primary-foreground: 0 0% 100%;
 
   /* Secondary — subtle neutral action */
-  --secondary: 220 14% 94%;
-  --secondary-foreground: 222 20% 14%;
+  --secondary: 220 15% 95%;
+  --secondary-foreground: 222 30% 12%;
 
-  /* Accent — waypoint amber (sparingly: pins, markers, highlights) */
-  --accent: 32 90% 55%;
-  --accent-foreground: 222 20% 14%;
+  /* Accent — muted brass/gold (desaturated, not candy amber) */
+  --accent: 38 42% 52%;
+  --accent-foreground: 0 0% 100%;
 
   /* Destructive */
-  --destructive: 4 78% 52%;
+  --destructive: 4 72% 48%;
   --destructive-foreground: 0 0% 100%;
 
   /* Semantic status */
-  --success: 152 55% 38%;
+  --success: 152 45% 34%;
   --success-foreground: 0 0% 100%;
-  --warning: 38 92% 50%;
-  --warning-foreground: 222 20% 14%;
-  --error: 4 78% 52%;
+  --warning: 38 75% 46%;
+  --warning-foreground: 0 0% 100%;
+  --error: 4 72% 48%;
   --error-foreground: 0 0% 100%;
+
+  /* Tint used for colored shadows/glows instead of flat black */
+  --shadow-tint: 198 68% 20%;
 }
 
 /* ─── Dark theme ─────────────────────────────────────────────── */
 .dark {
   /* Layout */
-  --background: 222 32% 8%;      /* deep navy, not pure black */
-  --surface: 222 26% 12%;        /* slightly elevated surface */
-  --card: 222 26% 12%;
+  --background: 222 30% 6%;        /* true deep charcoal-navy */
+  --surface: 222 24% 10%;
+  --card: 222 24% 10%;
   --card-foreground: 210 20% 96%;
-  --popover: 222 26% 14%;
+  --popover: 222 24% 12%;
   --popover-foreground: 210 20% 96%;
 
   /* Text */
   --foreground: 210 20% 96%;     /* near-white, high contrast on dark bg */
-  --muted: 217 12% 65%;          /* subdued text / labels */
-  --muted-foreground: 217 12% 65%;
+  --muted: 217 10% 62%;          /* subdued text / labels */
+  --muted-foreground: 217 10% 62%;
 
   /* Borders & inputs */
-  --border: 217 18% 20%;
-  --input: 217 18% 22%;
-  --ring: 205 90% 62%;
+  --border: 217 16% 17%;
+  --input: 217 16% 19%;
+  --ring: 198 65% 55%;
 
-  /* Primary — brighter ocean blue for dark contrast */
-  --primary: 205 90% 62%;
-  --primary-foreground: 222 32% 8%;
+  /* Primary — lighter petrol teal for dark contrast */
+  --primary: 198 65% 55%;
+  --primary-foreground: 222 30% 6%;
 
   /* Secondary */
-  --secondary: 222 26% 16%;
+  --secondary: 222 22% 14%;
   --secondary-foreground: 210 20% 96%;
 
-  /* Accent — warmer amber for dark mode */
-  --accent: 32 95% 62%;
-  --accent-foreground: 222 32% 8%;
+  /* Accent — warm brass for dark mode */
+  --accent: 38 48% 60%;
+  --accent-foreground: 222 30% 6%;
 
   /* Destructive */
-  --destructive: 4 84% 62%;
+  --destructive: 4 78% 58%;
   --destructive-foreground: 0 0% 100%;
 
   /* Semantic status */
-  --success: 152 50% 48%;
-  --success-foreground: 222 32% 8%;
-  --warning: 38 92% 58%;
-  --warning-foreground: 222 32% 8%;
-  --error: 4 84% 62%;
+  --success: 152 40% 46%;
+  --success-foreground: 222 30% 6%;
+  --warning: 38 80% 56%;
+  --warning-foreground: 222 30% 6%;
+  --error: 4 78% 58%;
   --error-foreground: 0 0% 100%;
+
+  /* Shadow tint */
+  --shadow-tint: 198 65% 4%;
 }
 
 /* ─── Base styles ───────────────────────────────────────────── */
@@ -181,11 +187,29 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
-  /* Gradient text (primary → accent) */
+  /* Gradient text — primary family, accent as a subtle endpoint */
   .text-gradient {
-    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    background: linear-gradient(
+      135deg,
+      hsl(var(--primary)),
+      hsl(var(--primary) / 0.7) 60%,
+      hsl(var(--accent) / 0.9)
+    );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+  }
+
+  /* Grain/noise texture — used on hero background only for depth */
+  .bg-grain {
+    position: relative;
+  }
+  .bg-grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 }
