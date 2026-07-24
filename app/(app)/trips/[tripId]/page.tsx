@@ -1,8 +1,10 @@
 /**
  * Trip Editor — /trips/[tripId]
  *
- * Phase 5: basic shell — loads the trip and shows a placeholder.
- * Phase 6 replaces this with the full drag-and-drop timeline + map.
+ * Phase 6: Server Component that fetches trip, days, and activities,
+ * then delegates rendering to the TripEditor client component.
+ *
+ * The map panel remains a placeholder for Phase 7.
  */
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -10,6 +12,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/Badge";
+import { TripEditor } from "@/components/features/timeline/TripEditor";
+import type { DayWithActivities } from "@/components/features/timeline/types";
+import type { Database } from "@/lib/supabase/types";
+
+type TripRow = Database["public"]["Tables"]["trips"]["Row"];
+type DayRow = Database["public"]["Tables"]["days"]["Row"];
+type ActivityRow = Database["public"]["Tables"]["activities"]["Row"];
 
 interface Props {
   params: Promise<{ tripId: string }>;
@@ -31,31 +40,53 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: "Trip — Waypoint" };
 }
 
-type TripDetail = {
-  id: string;
-  title: string;
-  description: string | null;
-  start_date: string | null;
-  end_date: string | null;
-  budget_currency: string;
-  is_public: boolean;
-};
-
 export default async function TripEditorPage({ params }: Props) {
   const { tripId } = await params;
 
-  let trip: TripDetail | null = null;
+  let trip: TripRow | null = null;
+  let initialDays: DayWithActivities[] = [];
 
   try {
     const supabase = await createClient();
-    const { data } = await supabase
+
+    // Fetch trip metadata
+    const { data: tripData } = await supabase
       .from("trips")
-      .select("id, title, description, start_date, end_date, budget_currency, is_public")
+      .select("*")
       .eq("id", tripId)
-      .single<TripDetail>();
-    trip = data;
+      .single<TripRow>();
+
+    trip = tripData;
+
+    if (trip) {
+      // Fetch days ordered by day_index
+      const { data: daysData } = await supabase
+        .from("days")
+        .select("*")
+        .eq("trip_id", tripId)
+        .order("day_index", { ascending: true })
+        .returns<DayRow[]>();
+
+      const days: DayRow[] = daysData ?? [];
+
+      // Fetch all activities for this trip, ordered by order_index
+      const { data: activitiesData } = await supabase
+        .from("activities")
+        .select("*")
+        .eq("trip_id", tripId)
+        .order("order_index", { ascending: true })
+        .returns<ActivityRow[]>();
+
+      const activities: ActivityRow[] = activitiesData ?? [];
+
+      // Group activities by day_id
+      initialDays = days.map((day) => ({
+        ...day,
+        activities: activities.filter((a) => a.day_id === day.id),
+      }));
+    }
   } catch {
-    // env vars not set — render placeholder
+    // env vars not set — render with empty state
   }
 
   if (trip === null && process.env.NEXT_PUBLIC_SUPABASE_URL) {
@@ -64,7 +95,7 @@ export default async function TripEditorPage({ params }: Props) {
 
   return (
     <div>
-      {/* Back + title row */}
+      {/* ── Back + title row ── */}
       <div className="flex items-start gap-4 mb-8">
         <Link
           href="/trips"
@@ -88,12 +119,20 @@ export default async function TripEditorPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Phase 6 placeholder */}
-      <div className="grid lg:grid-cols-[1fr_360px] gap-6">
-        <div className="rounded-2xl border border-dashed border-border bg-surface flex items-center justify-center min-h-[480px] text-muted text-sm">
-          Timeline — drag-and-drop itinerary editor (Phase 6)
+      {/* ── Main editor layout ── */}
+      <div className="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
+        {/* Timeline panel — Phase 6 */}
+        <div className="min-w-0">
+          <TripEditor
+            tripId={tripId}
+            tripTitle={trip?.title ?? ""}
+            tripCurrency={trip?.budget_currency ?? "USD"}
+            initialDays={initialDays}
+          />
         </div>
-        <div className="rounded-2xl border border-dashed border-border bg-surface flex items-center justify-center min-h-[480px] text-muted text-sm">
+
+        {/* Map panel — Phase 7 placeholder */}
+        <div className="rounded-2xl border border-dashed border-border bg-surface flex items-center justify-center min-h-[480px] text-muted text-sm lg:sticky lg:top-[72px]">
           Animated map route (Phase 7)
         </div>
       </div>

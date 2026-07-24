@@ -92,10 +92,9 @@ export default function NewTripPage() {
       end_date: result.data.end_date ?? null,
       budget_currency: result.data.budget_currency,
     };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data, error } = await supabase
       .from("trips")
-      .insert(insertPayload as any)
+      .insert(insertPayload)
       .select("id")
       .single<{ id: string }>();
 

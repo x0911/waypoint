@@ -31,6 +31,7 @@ export interface Database {
           avatar_url?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       trips: {
         Row: {
@@ -75,6 +76,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
       trip_collaborators: {
         Row: {
@@ -101,6 +103,7 @@ export interface Database {
           accepted_at?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       days: {
         Row: {
@@ -127,6 +130,7 @@ export interface Database {
           notes?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       activities: {
         Row: {
@@ -189,6 +193,7 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
+        Relationships: [];
       };
     };
     Views: Record<string, never>;
