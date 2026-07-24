@@ -106,7 +106,7 @@ const config: Config = {
       // Fonts are loaded via next/font in layout.tsx
       // =====================================================
       fontFamily: {
-        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        sans: ["var(--font-google-sans)", "system-ui", "sans-serif"],
         heading: ["var(--font-space-grotesk)", "system-ui", "sans-serif"],
       },
 
