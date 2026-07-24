@@ -25,7 +25,7 @@
  *
  * Reduced motion: all GSAP calls are gated — if reducedMotion is true, snap without animation.
  */
-import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -62,11 +62,18 @@ export function TripEditor({
   tripId,
   tripCurrency,
   initialDays,
+  onDaysChange,
 }: TripEditorProps) {
   // ── State ─────────────────────────────────────────────────────
   const [days, setDays] = useState<DayWithActivities[]>(initialDays);
   const [activeActivity, setActiveActivity] = useState<Activity | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
+
+  // Notify parent of live state changes (used by TripMapPanel)
+  useEffect(() => {
+    onDaysChange?.(days);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days]);
 
   // Modal state
   const [formOpen, setFormOpen] = useState(false);

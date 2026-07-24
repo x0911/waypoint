@@ -28,4 +28,6 @@ export interface TripEditorProps {
   tripTitle: string;
   tripCurrency: string;
   initialDays: DayWithActivities[];
+  /** Called with the latest days state after every mutation. */
+  onDaysChange?: (days: DayWithActivities[]) => void;
 }

@@ -1,10 +1,9 @@
 /**
  * Trip Editor — /trips/[tripId]
  *
- * Phase 6: Server Component that fetches trip, days, and activities,
- * then delegates rendering to the TripEditor client component.
- *
- * The map panel remains a placeholder for Phase 7.
+ * Phase 7: Server Component that fetches trip, days, and activities,
+ * then delegates rendering to TripEditorLayout which bridges the
+ * drag-and-drop timeline (Phase 6) and the MapLibre route map (Phase 7).
  */
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -12,7 +11,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Badge } from "@/components/ui/Badge";
-import { TripEditor } from "@/components/features/timeline/TripEditor";
+import { TripEditorLayout } from "@/components/features/map/TripEditorLayout";
 import type { DayWithActivities } from "@/components/features/timeline/types";
 import type { Database } from "@/lib/supabase/types";
 
@@ -119,23 +118,13 @@ export default async function TripEditorPage({ params }: Props) {
         </div>
       </div>
 
-      {/* ── Main editor layout ── */}
-      <div className="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
-        {/* Timeline panel — Phase 6 */}
-        <div className="min-w-0">
-          <TripEditor
-            tripId={tripId}
-            tripTitle={trip?.title ?? ""}
-            tripCurrency={trip?.budget_currency ?? "USD"}
-            initialDays={initialDays}
-          />
-        </div>
-
-        {/* Map panel — Phase 7 placeholder */}
-        <div className="rounded-2xl border border-dashed border-border bg-surface flex items-center justify-center min-h-[480px] text-muted text-sm lg:sticky lg:top-[72px]">
-          Animated map route (Phase 7)
-        </div>
-      </div>
+      {/* ── Main editor + map layout ── */}
+      <TripEditorLayout
+        tripId={tripId}
+        tripTitle={trip?.title ?? ""}
+        tripCurrency={trip?.budget_currency ?? "USD"}
+        initialDays={initialDays}
+      />
     </div>
   );
 }
