@@ -274,6 +274,20 @@ function LoginForm() {
           Sign up free
         </Link>
       </p>
+
+      {/* Guest access */}
+      <p className="mt-3 text-center text-xs text-muted">
+        Just browsing?{" "}
+        <button
+          type="button"
+          onClick={handleDemoLogin}
+          disabled={demoLoading}
+          className="font-medium text-muted hover:text-foreground underline underline-offset-2 transition-colors duration-micro disabled:opacity-50"
+          id="continue-as-guest-btn"
+        >
+          Continue as guest
+        </button>
+      </p>
     </div>
   );
 }
