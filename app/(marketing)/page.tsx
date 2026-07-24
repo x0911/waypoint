@@ -144,12 +144,6 @@ export default function LandingPage() {
         {/* ── Hero content ── */}
         <div className="relative z-10 flex flex-1 items-center justify-center px-4">
           <div className="max-w-3xl text-center">
-            {/* Eyebrow badge */}
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-medium text-primary">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true" />
-              Now in early access — free to try
-            </div>
-
             {/* Headline */}
             <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-foreground leading-tight mb-6">
               Plan trips together,{' '}
@@ -353,7 +347,7 @@ export default function LandingPage() {
           {/* Links + toggle */}
           <div className="flex items-center gap-4">
             <a
-              href="https://github.com"
+              href="https://github.com/x0911/waypoint"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors duration-standard"

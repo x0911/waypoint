@@ -44,3 +44,4 @@ test-results/
 
 # Internal-only planning docs (never tracked by git)
 .internal-only
+supabase/.temp

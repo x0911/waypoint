@@ -110,7 +110,7 @@ The presence layer (Supabase Realtime Presence) shows who's currently on the pag
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/yourusername/waypoint.git
+git clone https://github.com/x0911/waypoint.git
 cd waypoint
 
 # 2. Install dependencies
