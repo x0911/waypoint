@@ -11,7 +11,7 @@
 
 ## Live Demo
 
-🌐 **[waypoint.vercel.app](https://waypoint.vercel.app)**
+🌐 **[get-waypoint.vercel.app](https://get-waypoint.vercel.app)**
 
 Click **Try Demo** on the landing page to explore with a pre-seeded account — no sign-up required.
 

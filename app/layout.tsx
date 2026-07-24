@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://waypoint.vercel.app",
+    url: "https://get-waypoint.vercel.app",
     title: "Waypoint — Collaborative Trip Planner",
     description:
       "Plan trips together on a visual, drag-and-drop day-by-day timeline. Co-edit itineraries in real time.",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
       "Plan trips together on a visual, drag-and-drop day-by-day timeline.",
   },
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "https://waypoint.vercel.app"
+    process.env.NEXT_PUBLIC_APP_URL ?? "https://get-waypoint.vercel.app"
   ),
 };
 
