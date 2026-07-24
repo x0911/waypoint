@@ -80,6 +80,7 @@ export interface Database {
       };
       trip_collaborators: {
         Row: {
+          id: string;
           trip_id: string;
           user_id: string | null;
           invited_email: string | null;
@@ -88,6 +89,7 @@ export interface Database {
           created_at: string;
         };
         Insert: {
+          id?: string;
           trip_id: string;
           user_id?: string | null;
           invited_email?: string | null;
@@ -96,6 +98,7 @@ export interface Database {
           created_at?: string;
         };
         Update: {
+          id?: string;
           trip_id?: string;
           user_id?: string | null;
           invited_email?: string | null;

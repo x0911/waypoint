@@ -64,19 +64,31 @@ create trigger trips_updated_at
 -- Tracks who can access each trip and in what role.
 -- user_id is null for pending invites (invited by email, not yet accepted).
 create table trip_collaborators (
+  id            uuid primary key default gen_random_uuid(),
   trip_id       uuid not null references trips(id) on delete cascade,
   user_id       uuid references profiles(id) on delete cascade,
   invited_email text,
   role          trip_role not null default 'editor',
   accepted_at   timestamptz,
   created_at    timestamptz not null default now(),
-  -- Composite PK: one row per (trip, user) OR (trip, email) for pending invites
-  primary key (trip_id, coalesce(user_id::text, invited_email))
+  -- At least one of user_id or invited_email must be present
+  constraint chk_trip_collaborators_user_or_email
+    check (user_id is not null or invited_email is not null)
 );
 comment on table trip_collaborators is
   'Maps users (or pending invite emails) to trips with a role. Viewer = read-only.';
 comment on column trip_collaborators.accepted_at is
   'Null until the invited user accepts. Null rows are pending invites.';
+
+-- Enforce "one row per (trip, user)" and "one row per (trip, invited_email)"
+-- separately, since PRIMARY KEY/UNIQUE constraints cannot contain expressions.
+create unique index idx_trip_collaborators_trip_user
+  on trip_collaborators (trip_id, user_id)
+  where user_id is not null;
+
+create unique index idx_trip_collaborators_trip_email
+  on trip_collaborators (trip_id, invited_email)
+  where invited_email is not null;
 
 -- ─── days ─────────────────────────────────────────────────────
 -- Each trip has an ordered list of days (may or may not have a calendar date).
