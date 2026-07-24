@@ -1,21 +1,14 @@
 /**
- * Landing page — Phase 2
+ * Landing page — Phase 6
  *
- * Server Component. Client islands:
- *  - <Hero3D />      — dynamically imports Three.js scene (ssr:false)
- *  - <ScrollRoute /> — GSAP ScrollTrigger scroll animation
- *
- * NOTE: Lucide icon components must be rendered as JSX here (not passed as
- * function references) because Next.js 15 cannot serialize functions across
- * the Server → Client Component boundary.
- *  - <ThemeToggle /> — next-themes toggle button
- *
- * Sections:
- *  1. Hero: headline, subhead, CTAs, 3D globe background
- *  2. ScrollRoute feature walkthrough (5 features)
- *  3. "How it works" 3-step strip
- *  4. Stats strip (early access numbers)
- *  5. Final CTA + footer
+ * Server Component with client interactive islands:
+ *  - <Hero3D />            — Three.js globe background
+ *  - <ScrollRoute />       — GSAP ScrollTrigger feature walkthrough
+ *  - <ComparisonSection /> — Spreadsheet vs Waypoint comparison
+ *  - <InteractiveSandbox />— Live inline drag-and-drop mini demo
+ *  - <TestimonialsSection />— Role-based group quotes
+ *  - <FaqSection />        — FAQ accordions
+ *  - <BookendCta />        — Reprised 3D globe closing bookend + final CTA
  */
 
 import type { Metadata } from 'next';
@@ -34,8 +27,11 @@ import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { Hero3D } from '@/components/features/landing/Hero3D';
 import { ScrollRoute } from '@/components/features/landing/ScrollRoute';
 import { FeatureCard } from '@/components/features/landing/FeatureCard';
-
-// ─── Page metadata ───────────────────────────────────────────────
+import { ComparisonSection } from '@/components/features/landing/ComparisonSection';
+import { InteractiveSandbox } from '@/components/features/landing/InteractiveSandbox';
+import { TestimonialsSection } from '@/components/features/landing/TestimonialsSection';
+import { FaqSection } from '@/components/features/landing/FaqSection';
+import { BookendCta } from '@/components/features/landing/BookendCta';
 
 export const metadata: Metadata = {
   title: 'Waypoint — Collaborative Trip Planner',
@@ -48,10 +44,6 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
-
-// ─── How it works data ────────────────────────────────────────────
-// Icons are rendered as JSX here (not passed as function references)
-// to comply with Next.js 15's Server→Client serialization rules.
 
 const HOW_IT_WORKS: Array<{
   step: 1 | 2 | 3;
@@ -82,32 +74,23 @@ const HOW_IT_WORKS: Array<{
   },
 ];
 
-// ─── Stats data ───────────────────────────────────────────────────
-
 const STATS = [
-  { value: '1,200+', label: 'Trips planned',        note: 'early access' },
-  { value: '4,800+', label: 'Collaborators',         note: '' },
-  { value: '38',     label: 'Countries explored',    note: '' },
-  { value: '< 10s',  label: 'Time to try the demo',  note: '' },
+  { value: '1,200+', label: 'Trips planned', note: 'early access' },
+  { value: '4,800+', label: 'Collaborators', note: '' },
+  { value: '38', label: 'Countries explored', note: '' },
+  { value: '< 10s', label: 'Time to try the demo', note: '' },
 ] as const;
-
-// ─── Page ─────────────────────────────────────────────────────────
 
 export default function LandingPage() {
   return (
     <main className="min-h-screen bg-background text-foreground">
-
       {/* ════════════════════════════════════════════
-          §1  HERO SECTION
+          §1 HERO SECTION
           ════════════════════════════════════════════ */}
-      <section
-        className="relative min-h-screen flex flex-col"
-        aria-label="Hero"
-      >
-        {/* 3D globe background — absolutely fills the hero */}
+      <section className="relative min-h-screen flex flex-col" aria-label="Hero">
+        {/* 3D globe background */}
         <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
           <Hero3D className="w-full h-full" />
-          {/* Gradient overlay so the text reads well over the globe */}
           <div
             className="absolute inset-0"
             style={{
@@ -117,18 +100,11 @@ export default function LandingPage() {
           />
         </div>
 
-        {/* ── Nav bar ── */}
+        {/* Nav bar */}
         <header className="relative z-10 container-page flex items-center justify-between py-5">
           <div className="flex items-center gap-2" aria-label="Waypoint logo">
-            <MapPin
-              size={26}
-              strokeWidth={2}
-              className="text-accent"
-              aria-hidden="true"
-            />
-            <span className="font-heading text-xl font-bold text-foreground">
-              Waypoint
-            </span>
+            <MapPin size={26} strokeWidth={2} className="text-accent" aria-hidden="true" />
+            <span className="font-heading text-xl font-bold text-foreground">Waypoint</span>
           </div>
           <div className="flex items-center gap-3">
             <Link
@@ -141,31 +117,29 @@ export default function LandingPage() {
           </div>
         </header>
 
-        {/* ── Hero content ── */}
+        {/* Hero content */}
         <div className="relative z-10 flex flex-1 items-center justify-center px-4">
           <div className="max-w-3xl text-center">
-            {/* Headline */}
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-foreground leading-tight mb-6">
-              Plan trips together,{' '}
-              <span className="text-gradient">not in spreadsheets.</span>
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-foreground mb-6 !leading-tight">
+              Plan trips together, <span className="text-gradient">not in spreadsheets.</span>
             </h1>
 
-            {/* Subhead */}
             <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed mb-10 max-w-2xl mx-auto">
-              A visual day-by-day timeline your whole group can edit in real time —
-              with animated map routes, shared budgets, and one-click public sharing.
+              A visual day-by-day timeline your whole group can edit in real time — with animated map
+              routes, shared budgets, and one-click public sharing.
             </p>
 
-            {/* CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
-              <Button
-                variant="primary"
-                size="lg"
-                rightIcon={<ArrowRight size={18} strokeWidth={2} />}
-                aria-label="Try the demo — no signup required"
-              >
-                Try the Demo
-              </Button>
+              <Link href="/login" tabIndex={-1}>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  rightIcon={<ArrowRight size={18} strokeWidth={2} />}
+                  aria-label="Try the demo — no signup required"
+                >
+                  Try the Demo
+                </Button>
+              </Link>
               <Link href="/signup" tabIndex={-1}>
                 <Button variant="outline" size="lg">
                   Sign Up Free
@@ -173,7 +147,6 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            {/* Trust line */}
             <p className="text-sm text-muted-foreground">
               No credit card required&nbsp;&middot;&nbsp;Free during early access
             </p>
@@ -193,18 +166,8 @@ export default function LandingPage() {
             >
               <rect x="1" y="1" width="18" height="28" rx="9" stroke="currentColor" strokeWidth="1.5" />
               <rect x="9" y="6" width="2" height="8" rx="1" fill="currentColor">
-                <animate
-                  attributeName="y"
-                  values="6;14;6"
-                  dur="1.6s"
-                  repeatCount="indefinite"
-                />
-                <animate
-                  attributeName="opacity"
-                  values="1;0;1"
-                  dur="1.6s"
-                  repeatCount="indefinite"
-                />
+                <animate attributeName="y" values="6;14;6" dur="1.6s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="1;0;1" dur="1.6s" repeatCount="indefinite" />
               </rect>
             </svg>
           </div>
@@ -212,17 +175,12 @@ export default function LandingPage() {
       </section>
 
       {/* ════════════════════════════════════════════
-          §2  SCROLL ROUTE — feature walkthrough
+          §2 SCROLL ROUTE — feature walkthrough
           ════════════════════════════════════════════ */}
-      <section
-        id="features"
-        className="bg-background"
-        aria-label="Features"
-      >
+      <section id="features" className="bg-background" aria-label="Features">
         <div className="container-page pt-20 pb-4 text-center">
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold text-foreground mb-4">
-            Everything your trip needs,{' '}
-            <span className="text-gradient">nothing it doesn&apos;t.</span>
+          <h2 className="font-heading text-3xl sm:text-4xl font-bold text-foreground mb-4 !leading-tight">
+            Everything your trip needs, <span className="text-gradient">nothing it doesn&apos;t.</span>
           </h2>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
             Built for the way real travel groups actually plan together.
@@ -232,13 +190,14 @@ export default function LandingPage() {
       </section>
 
       {/* ════════════════════════════════════════════
-          §3  HOW IT WORKS — 3-step strip
+          §3 SPREADSHEET VS WAYPOINT COMPARISON
           ════════════════════════════════════════════ */}
-      <section
-        id="how-it-works"
-        className="bg-surface py-24"
-        aria-label="How it works"
-      >
+      <ComparisonSection />
+
+      {/* ════════════════════════════════════════════
+          §4 HOW IT WORKS — 3-step strip
+          ════════════════════════════════════════════ */}
+      <section id="how-it-works" className="bg-surface py-24" aria-label="How it works">
         <div className="container-page">
           <div className="text-center mb-14">
             <h2 className="font-heading text-3xl sm:text-4xl font-bold text-foreground mb-4">
@@ -263,26 +222,22 @@ export default function LandingPage() {
       </section>
 
       {/* ════════════════════════════════════════════
-          §4  STATS STRIP
+          §5 INTERACTIVE LIVE SANDBOX (MINI-DEMO)
           ════════════════════════════════════════════ */}
-      <section
-        aria-label="Early access statistics"
-        className="bg-primary py-16"
-      >
+      <InteractiveSandbox />
+
+      {/* ════════════════════════════════════════════
+          §6 STATS STRIP
+          ════════════════════════════════════════════ */}
+      <section aria-label="Early access statistics" className="bg-primary py-16">
         <div className="container-page">
           <dl className="grid grid-cols-2 gap-8 sm:grid-cols-4 text-center">
             {STATS.map(({ value, label, note }) => (
               <div key={label} className="flex flex-col items-center gap-1">
-                <dt className="font-heading text-4xl font-bold text-primary-foreground">
-                  {value}
-                </dt>
+                <dt className="font-heading text-4xl font-bold text-primary-foreground">{value}</dt>
                 <dd className="text-sm font-medium text-primary-foreground/80">
                   {label}
-                  {note && (
-                    <span className="ml-1 text-xs text-primary-foreground/60">
-                      ({note})
-                    </span>
-                  )}
+                  {note && <span className="ml-1 text-xs text-primary-foreground/60">({note})</span>}
                 </dd>
               </div>
             ))}
@@ -294,57 +249,34 @@ export default function LandingPage() {
       </section>
 
       {/* ════════════════════════════════════════════
-          §5  FINAL CTA + FOOTER
+          §7 TESTIMONIALS (ROLE-BASED QUOTES)
           ════════════════════════════════════════════ */}
+      <TestimonialsSection />
 
-      {/* Final CTA */}
-      <section
-        id="get-started"
-        className="bg-background py-28 text-center"
-        aria-label="Get started"
-      >
-        <div className="container-page max-w-2xl">
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold text-foreground mb-4">
-            Ready to plan your next adventure?
-          </h2>
-          <p className="text-lg text-muted-foreground mb-10">
-            Join early access — free while we build.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/signup" tabIndex={-1}>
-              <Button
-                variant="primary"
-                size="lg"
-                rightIcon={<ArrowRight size={18} strokeWidth={2} />}
-              >
-                Get Started Free
-              </Button>
-            </Link>
-            <Button variant="outline" size="lg">
-              Try Demo First
-            </Button>
-          </div>
-        </div>
-      </section>
+      {/* ════════════════════════════════════════════
+          §8 FAQ ACCORDIONS
+          ════════════════════════════════════════════ */}
+      <FaqSection />
 
-      {/* Footer */}
-      <footer
-        className="border-t border-border bg-background py-8"
-        aria-label="Footer"
-      >
+      {/* ════════════════════════════════════════════
+          §9 BOOKEND CLOSING MOMENT & FINAL CTA
+          ════════════════════════════════════════════ */}
+      <BookendCta />
+
+      {/* ════════════════════════════════════════════
+          §10 FOOTER
+          ════════════════════════════════════════════ */}
+      <footer className="border-t border-border bg-background py-8" aria-label="Footer">
         <div className="container-page flex flex-col sm:flex-row items-center justify-between gap-4">
-          {/* Logo */}
           <div className="flex items-center gap-2" aria-label="Waypoint">
             <MapPin size={20} strokeWidth={2} className="text-accent" aria-hidden="true" />
             <span className="font-heading font-bold text-foreground">Waypoint</span>
           </div>
 
-          {/* Copyright */}
           <p className="text-xs text-muted-foreground text-center">
             &copy; 2025 Waypoint. Built as a portfolio project.
           </p>
 
-          {/* Links + toggle */}
           <div className="flex items-center gap-4">
             <a
               href="https://github.com/x0911/waypoint"
