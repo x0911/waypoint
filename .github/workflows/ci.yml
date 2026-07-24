@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # ── Quality gates ──────────────────────────────────────────────
+  quality:
+    name: Lint, typecheck & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript — zero errors
+        run: npx tsc --noEmit
+
+      - name: ESLint — zero errors
+        run: npx eslint app/ components/ hooks/ lib/
+
+      - name: Vitest — unit tests
+        run: npm test
+
+      - name: Next.js build
+        run: npx next build
+        env:
+          # Stub values so the build doesn't throw on missing env vars
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder_publishable_key
+          NEXT_PUBLIC_MAPTILER_KEY: placeholder_maptiler_key
+          SUPABASE_SECRET_KEY: placeholder_secret_key
+          SUPABASE_JWKS_URL: https://placeholder.supabase.co/auth/v1/.well-known/jwks.json
+
+  # ── Playwright smoke tests ─────────────────────────────────────
+  e2e:
+    name: Playwright smoke tests
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        run: npx playwright test
+        env:
+          CI: true
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder_publishable_key
+          NEXT_PUBLIC_MAPTILER_KEY: placeholder_maptiler_key
+          SUPABASE_SECRET_KEY: placeholder_secret_key
+          SUPABASE_JWKS_URL: https://placeholder.supabase.co/auth/v1/.well-known/jwks.json
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
