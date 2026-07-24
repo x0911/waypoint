@@ -1,9 +1,8 @@
 /**
  * Trip Editor — /trips/[tripId]
  *
- * Phase 7: Server Component that fetches trip, days, and activities,
- * then delegates rendering to TripEditorLayout which bridges the
- * drag-and-drop timeline (Phase 6) and the MapLibre route map (Phase 7).
+ * Phase 9: Budget nav tab added. Server Component fetches trip + days + activities,
+ * then delegates to TripEditorLayout (Phases 6–8) and exposes Budget/Settings tabs.
  */
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
@@ -116,7 +115,34 @@ export default async function TripEditorPage({ params }: Props) {
             <Badge variant="default">{trip?.budget_currency ?? "USD"}</Badge>
           </div>
         </div>
+
+        {/* Trip action links */}
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <Link
+            href={`/trips/${tripId}/settings`}
+            className="text-sm text-muted hover:text-foreground transition-colors"
+          >
+            Settings
+          </Link>
+        </div>
       </div>
+
+      {/* ── Navigation tabs ── */}
+      <nav aria-label="Trip sections" className="flex gap-1 border-b border-border mb-6">
+        <Link
+          href={`/trips/${tripId}`}
+          className="px-4 py-2 text-sm font-medium text-foreground border-b-2 border-primary -mb-px"
+          aria-current="page"
+        >
+          Itinerary
+        </Link>
+        <Link
+          href={`/trips/${tripId}/budget`}
+          className="px-4 py-2 text-sm font-medium text-muted hover:text-foreground transition-colors border-b-2 border-transparent -mb-px"
+        >
+          Budget
+        </Link>
+      </nav>
 
       {/* ── Main editor + map layout ── */}
       <TripEditorLayout
