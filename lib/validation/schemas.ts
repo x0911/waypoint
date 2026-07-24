@@ -46,38 +46,40 @@ export type UpdateProfileFormValues = z.infer<typeof updateProfileSchema>;
 
 // ─── Trip ────────────────────────────────────────────────────────
 
-export const createTripSchema = z
-  .object({
-    title: z
-      .string()
-      .min(1, "Trip name is required")
-      .max(100, "Trip name must be 100 characters or fewer")
-      .trim(),
-    description: z
-      .string()
-      .max(500, "Description must be 500 characters or fewer")
-      .optional()
-      .nullable(),
-    start_date: dateStringSchema,
-    end_date: dateStringSchema,
-    budget_currency: currencyCodeSchema.default("USD"),
-  })
-  .refine(
-    (data) => {
-      if (data.start_date && data.end_date) {
-        return new Date(data.end_date) >= new Date(data.start_date);
-      }
-      return true;
-    },
-    {
-      message: "End date must be on or after the start date",
-      path: ["end_date"],
+// Base object without refinement — used so .partial() can be called cleanly
+const createTripBase = z.object({
+  title: z
+    .string()
+    .min(1, "Trip name is required")
+    .max(100, "Trip name must be 100 characters or fewer")
+    .trim(),
+  description: z
+    .string()
+    .max(500, "Description must be 500 characters or fewer")
+    .optional()
+    .nullable(),
+  start_date: dateStringSchema,
+  end_date: dateStringSchema,
+  budget_currency: currencyCodeSchema.default("USD"),
+});
+
+// Full schema with date-range cross-field validation
+export const createTripSchema = createTripBase.refine(
+  (data) => {
+    if (data.start_date && data.end_date) {
+      return new Date(data.end_date) >= new Date(data.start_date);
     }
-  );
+    return true;
+  },
+  {
+    message: "End date must be on or after the start date",
+    path: ["end_date"],
+  }
+);
 
 export type CreateTripFormValues = z.infer<typeof createTripSchema>;
 
-export const updateTripSchema = createTripSchema.partial().extend({
+export const updateTripSchema = createTripBase.partial().extend({
   cover_image_url: z.string().url().optional().nullable(),
   is_public: z.boolean().optional(),
   share_slug: z

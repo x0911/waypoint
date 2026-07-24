@@ -1,6 +1,11 @@
-// Marketing layout — wraps landing page, no auth required
-import type { ReactNode } from "react";
-
-export default function MarketingLayout({ children }: { children: ReactNode }) {
+/**
+ * Marketing layout — wrapper for the public landing page.
+ * No session required. Minimal — just children.
+ */
+export default function MarketingLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return <>{children}</>;
 }
