@@ -13,33 +13,45 @@
 
 🌐 **[get-waypoint.vercel.app](https://get-waypoint.vercel.app)**
 
-Click **Try Demo** on the landing page to explore with a pre-seeded account — no sign-up required.
+Click **Try Demo** on the landing page or login screen to explore with a pre-seeded account — no sign-up required.
+
+---
+
+## Visual & Technical Enhancements (v2)
+
+- **Editorial Visual Tone**: Upgraded color system to deep petrol teal with desaturated brass/gold accents, custom layered shadows, and subtle noise texturing (`.bg-grain`).
+- **Google Sans Typography**: Body and typography powered by self-hosted Google Sans via `next/font/local`.
+- **Split Auth Layout**: Desktop login and signup pages feature a split visual panel with animated route arcs and rotating value-prop copy.
+- **Interactive Landing Sandbox**: Inline live drag-and-drop itinerary demo allowing visitors to reorder activities and test live budget rollups directly on the landing page without signing in.
+- **GDPR Privacy Policy**: Accessible accordion policy at `/privacy` covering sub-processors (Supabase, Vercel, MapTiler), data retention, and user rights.
 
 ---
 
 ## Screenshots
 
-| Landing Page | Drag-and-Drop Timeline | Animated Map Route |
+| Landing Page & Interactive Sandbox | Drag-and-Drop Timeline | Animated Map Route |
 |---|---|---|
-| Hero with Three.js globe + scroll-driven route animation | Day-by-day card editor with GSAP reorder animations | MapLibre GL route drawn in real time as activities update |
+| Hero with Three.js globe, interactive DnD sandbox & FAQ accordions | Day-by-day card editor with `@dnd-kit` reorder animations | MapLibre GL route drawn in real time as activities update |
 
 ---
 
-## The Interesting Technical Challenge
+## Technical Challenges & Debugging Insights
 
-### Last-Write-Wins Collaboration over Supabase Realtime
+### 1. SVG + GSAP `transform-origin` Coordinate Discrepancy
+**The problem:** In the scroll-driven feature walkthrough (`ScrollRoute.tsx`), pin dot circles calculated their SVG `cx`/`cy` coordinates, but when animated with GSAP `scale: 1`, pins jumped across the screen during scroll.  
+**Root cause:** GSAP overrides element transform state when tweening CSS `transform: scale`, recalculating SVG transform-origin around its internal bounding box center rather than honoring the inline CSS `transform-origin`.  
+**The fix:** Instead of scaling SVG elements via CSS transforms, the initial circle geometry attribute `r` is set directly (`r={0}`) and animated using GSAP's native attribute plugin (`attr: { r: 8 }`), resolving origin calculation conflicts across all browsers.
 
-Building multi-user collaboration without a full CRDT implementation (which would be significant over-engineering for this scope) required a deliberate, defensible conflict resolution strategy.
+### 2. Last-Write-Wins Collaboration over Supabase Realtime
+Building multi-user collaboration without a full CRDT implementation required a deliberate, defensible conflict resolution strategy.
 
 **The problem:** Two users can simultaneously edit the same activity. Supabase Realtime broadcasts Postgres row changes to all connected clients, but there's no built-in merge — the client has to decide what to do when an incoming `UPDATE` conflicts with a local in-flight save.
 
-**The solution:** Each activity row carries an `updated_at` timestamp that is set by a `BEFORE UPDATE` Postgres trigger (not the client). When an UPDATE arrives over the Realtime channel:
+**The solution:** Each activity row carries an `updated_at` timestamp set by a `BEFORE UPDATE` Postgres trigger (not the client). When an UPDATE arrives over the Realtime channel:
 
-1. Compare the incoming row's `updated_at` with the local row's `updated_at`.
-2. If the incoming timestamp is **older** than local (our edit landed in the DB first but the broadcast arrived late), silently discard the remote event — our version wins.
-3. If the incoming timestamp is **newer**, replace the local row and show a non-blocking toast: *"Updated by [name]"* — so the user is never surprised by a silent overwrite.
-
-This gives a predictable, interview-explainable answer to "how do you handle conflicts?" without the complexity of operational transformation or vector clocks. The tradeoff (two users editing the exact same field simultaneously may lose one change) is explicitly called out in code comments and is appropriate for a trip-planning tool where collaborative edits are typically on different activities, not the same field at the same instant.
+1. Compare incoming row's `updated_at` with local row's `updated_at`.
+2. If incoming timestamp is **older** than local, silently discard the remote event — local version wins.
+3. If incoming timestamp is **newer**, replace local row and show a non-blocking toast: *"Updated by [name]"*.
 
 The presence layer (Supabase Realtime Presence) shows who's currently on the page, reducing the chance of collision in the first place.
 
@@ -68,7 +80,7 @@ The presence layer (Supabase Realtime Presence) shows who's currently on the pag
                     │  │ Postgres │  │   Auth   │  │ Realtime  │  │
                     │  │ (trips,  │  │ (JWT +   │  │ (Postgres │  │
                     │  │  days,   │  │  PKCE)   │  │  Changes  │  │
-                    │  │ activities│  │          │  │ Presence) │  │
+                    │  │ activities│ │          │  │ Presence) │  │
                     │  └──────────┘  └──────────┘  └───────────┘  │
                     └───────────────────────────────────────────────┘
                                           │
@@ -86,7 +98,8 @@ The presence layer (Supabase Realtime Presence) shows who's currently on the pag
 |---|---|
 | Framework | Next.js 15 (App Router, React Server Components) |
 | Language | TypeScript 5 (strict mode) |
-| Styling | Tailwind CSS 4 + semantic token design system |
+| Styling | Tailwind CSS + semantic token design system (petrol teal / brass) |
+| Typography | Google Sans (self-hosted via `next/font/local`) |
 | 3D / WebGL | Three.js via `@react-three/fiber` + `@react-three/drei` |
 | Animations | GSAP 3 + ScrollTrigger (gated on `prefers-reduced-motion`) |
 | Drag & Drop | `@dnd-kit/core` + `@dnd-kit/sortable` |
@@ -158,14 +171,14 @@ npm run test:coverage # Vitest with v8 coverage report
 waypoint/
 ├── app/
 │   ├── (app)/              # Authenticated routes (trips, dashboard)
-│   ├── (auth)/             # Login, signup pages
-│   ├── (marketing)/        # Landing page
+│   ├── (auth)/             # Login, signup pages (split layout)
+│   ├── (marketing)/        # Landing page & /privacy page
 │   └── t/[shareSlug]/      # Public read-only share view
 ├── components/
 │   ├── features/
 │   │   ├── budget/         # Budget rollup panel + utils
 │   │   ├── collaboration/  # Presence avatars + live indicator
-│   │   ├── landing/        # Three.js hero + scroll route
+│   │   ├── landing/        # Three.js hero, scroll route, comparison, sandbox, FAQ
 │   │   ├── map/            # MapLibre route map + layout
 │   │   ├── sharing/        # Publish toggle
 │   │   └── timeline/       # DnD itinerary editor
@@ -175,6 +188,7 @@ waypoint/
 ├── lib/
 │   ├── supabase/           # Client, server, types
 │   └── validation/         # Zod schemas
+├── public/fonts/           # Google Sans woff2 files
 ├── supabase/migrations/    # Postgres schema + RLS policies
 └── __tests__/
     ├── unit/               # Vitest unit tests
@@ -186,6 +200,7 @@ waypoint/
 ## Key Design Decisions
 
 - **No CRDT:** Last-write-wins with `updated_at` comparison. Simpler, explainable, appropriate for this domain.
+- **SVG Attribute Animation:** GSAP animates SVG geometry attributes (`r`) directly to prevent transform-origin misalignment.
 - **SSR-first:** Trip editor data is fetched in Server Components and passed as props. Realtime updates are overlaid by client hooks.
 - **Reduced motion everywhere:** Every GSAP animation (hero, scroll route, drag reorder, map line) is gated on `useReducedMotion()`. Three.js auto-rotation stops. CSS transitions are handled by `prefers-reduced-motion` in globals.css.
 - **Semantic color tokens only:** No raw hex, no raw Tailwind palette classes anywhere in components. Every color goes through the design token layer in `tailwind.config.ts`.
