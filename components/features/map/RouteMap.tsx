@@ -206,7 +206,7 @@ function updateMapContent(
       .setLngLat([act.lng, act.lat])
       .setPopup(
         new maplibregl.Popup({ offset: 20, closeButton: false }).setHTML(
-          `<div style="font-size:13px;font-weight:600;color:#111">${act.title}</div>`
+          `<div style="font-size:13px;font-weight:600;color:inherit">${act.title}</div>`
         )
       )
       .addTo(map);
