@@ -3,10 +3,8 @@ name: Keep Supabase Alive
 on:
   schedule:
     # Runs twice a week: Monday and Thursday at 06:00 UTC.
-    # Cron is always UTC in GitHub Actions — adjust the hour if you want a
-    # specific local time.
     - cron: "0 6 * * 1,4"
-  workflow_dispatch: {} # lets you trigger it manually from the Actions tab to test
+  workflow_dispatch: {} # Allows me to trigger it manually from the Actions tab to test
 
 jobs:
   ping:
