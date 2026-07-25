@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Avatar — displays a user avatar with image or initials fallback.
  *

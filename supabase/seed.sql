@@ -26,33 +26,31 @@ begin
 -- ─── Insert auth users (Supabase CLI seed runs as service role) ───
 insert into auth.users (
   id, instance_id, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, role, aud, created_at, updated_at
+  raw_app_meta_data, raw_user_meta_data, role, aud, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
 ) values
 (
-  demo_user_id,
-  '00000000-0000-0000-0000-000000000000',
-  'demo@waypoint.app',
-  crypt('demo1234', gen_salt('bf')),
-  now(),
-  '{"provider":"email","providers":["email"]}',
-  '{"display_name":"Demo Guest"}',
-  'authenticated',
-  'authenticated',
-  now(), now()
+  demo_user_id, '00000000-0000-0000-0000-000000000000', 'demo@waypoint.app',
+  crypt('demo1234', gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}', '{"display_name":"Demo Guest"}',
+  'authenticated', 'authenticated', now(), now(),
+  '', '', '', ''
 ),
 (
-  alice_id,
-  '00000000-0000-0000-0000-000000000000',
-  'alice@waypoint.app',
-  crypt('alice1234', gen_salt('bf')),
-  now(),
-  '{"provider":"email","providers":["email"]}',
-  '{"display_name":"Alice Chen"}',
-  'authenticated',
-  'authenticated',
-  now(), now()
+  alice_id, '00000000-0000-0000-0000-000000000000', 'alice@waypoint.app',
+  crypt('alice1234', gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}', '{"display_name":"Alice Chen"}',
+  'authenticated', 'authenticated', now(), now(),
+  '', '', '', ''
 )
 on conflict (id) do nothing;
+
+-- Add matching identities so email-based auth flows have what they expect
+insert into auth.identities (id, user_id, identity_data, provider, provider_id, last_sign_in_at, created_at, updated_at)
+values
+  (gen_random_uuid(), demo_user_id, jsonb_build_object('sub', demo_user_id::text, 'email', 'demo@waypoint.app'), 'email', demo_user_id::text, now(), now(), now()),
+  (gen_random_uuid(), alice_id, jsonb_build_object('sub', alice_id::text, 'email', 'alice@waypoint.app'), 'email', alice_id::text, now(), now(), now())
+on conflict do nothing;
 
 -- Profiles are auto-created by the trigger, but seed them here too for robustness
 insert into profiles (id, display_name, avatar_url) values

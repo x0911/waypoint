@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Input — a theme-aware, accessible text input.
  *
